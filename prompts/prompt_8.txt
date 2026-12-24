@@ -1,0 +1,12 @@
+Containerize `./iga_print_simulator` for production deployment:
+
+1. Create a strict `.dockerignore` at `./iga_print_simulator/.dockerignore` excluding `.git`, `node_modules`, `__pycache__`, `venv_ai`, `.env*`, `prompts/`, and temp uploads.
+2. Create `backend/requirements.txt` with pinned versions of all required packages (`fastapi`, `uvicorn[standard]`, `gunicorn`, `pydantic`, `pydantic-settings`, `numpy`, `scipy`, `trimesh`, `reportlab`, `python-multipart`, `redis`, `PyJWT`).
+3. Create `backend/Dockerfile` using a multi-stage `python:3.12-slim` build:
+   - Install dependencies before copying code for layer caching.
+   - Create and run as a non-root user `appuser`.
+   - Default command runs `gunicorn` with Uvicorn workers bound to `0.0.0.0:8000` (configurable via `WEB_CONCURRENCY`).
+4. Create `frontend/Dockerfile` using a multi-stage `node:20-slim` build serving `dist/` via `nginx:alpine`.
+5. Create `nginx/nginx.conf` routing `/api/` and `/health/` to `api:8000` and `/` to the static frontend, with `client_max_body_size 30m` and security headers.
+6. Create `docker-compose.yml` wiring `nginx`, `api`, `worker`, `redis`, and `postgres` on an internal bridge network with `healthcheck`s and explicit `cpus` / `mem_limit` caps on `worker`.
+7. Create `.env.example` documenting all required runtime variables (no real secrets) and update `README.md` with Docker Compose start/stop instructions.

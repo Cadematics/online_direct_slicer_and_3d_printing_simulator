@@ -1,0 +1,5 @@
+Test Phase 3 in `./iga_print_simulator/backend` using `/home/momo/Desktop/simo_S76_25/projects_25/venv_ai`:
+1. Generate a small ASCII/binary test STL box programmatically inside a pytest/script and upload it to `POST /api/upload`. Confirm HTTP 200, valid `upload_id`, centered `bbox_mm`, and `triangle_count > 0`.
+2. Attempt to upload a disallowed file extension (e.g., `.exe` or `.py`) and confirm HTTP 400/415 rejection.
+3. Call `POST /api/slice` passing the returned `upload_id` and confirm a valid `SliceResponse` is generated from the uploaded geometry.
+4. Clean up the temporary test files afterward.

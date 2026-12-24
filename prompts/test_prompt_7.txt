@@ -1,0 +1,4 @@
+Test Phase 7 in `./iga_print_simulator/backend`:
+1. Call `GET /health/live` and `GET /health/ready` and confirm HTTP 200.
+2. Call `POST /api/slice` as an anonymous `free` user with `iga_elements=24` and confirm the backend enforces the tier limit (HTTP 403).
+3. Call `POST /api/jobs/slice` with valid `free` params (`iga_elements=10`), poll `GET /api/jobs/{job_id}` until `status == "completed"`, and verify the result matches `SliceResponse`.

@@ -1,0 +1,8 @@
+Update `./iga_print_simulator/frontend` with BYOG drag-and-drop upload and Planar vs. IGA comparison metrics:
+
+1. Backend first (small extension in `backend/iga_slicer.py` & `backend/schemas.py`):
+   - Add `comparison` metrics to `SliceResponse.metadata`: `iga_time_s`, `planar_time_s`, `iga_filament_g`, `planar_filament_g`, `max_overhang_deg`, `stair_step_reduction_pct`.
+2. Frontend in `src/components/SlicerPanel.tsx`:
+   - Add a drag-and-drop **Part Upload** zone (`.stl`, `.3mf`, `.step`, `.iges`) calling `POST /api/upload`, displaying the loaded filename, `bbox_mm`, warnings, and a "Clear / Use Parametric" button.
+3. Frontend in `src/components/HudOverlay.tsx` (or a compact collapsible `ComparisonCard.tsx`):
+   - Add a side-by-side **Planar vs. IGA** readout showing print time, estimated filament weight (g), max overhang angle (°), and stair-stepping reduction (%).

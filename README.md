@@ -56,6 +56,33 @@ cd ./iga_print_simulator/frontend
 npm run build
 ```
 
+### 4. Production Deployment with Docker Compose
+
+From `./iga_print_simulator`:
+
+```bash
+cp .env.example .env
+# Edit .env to set JWT_SECRET and POSTGRES_PASSWORD
+docker compose build
+docker compose up -d
+```
+
+Open [http://localhost:8080](http://localhost:8080) (served by `nginx`, routing `/api/` and `/health/` to `api:8000` and `/` to the static React build).
+
+Check health and logs:
+
+```bash
+curl http://localhost:8080/health/live
+curl http://localhost:8080/health/ready
+docker compose logs -f api worker
+```
+
+Stop and tear down containers:
+
+```bash
+docker compose down
+```
+
 ## Optional CoreXY GLB Model
 
 Drop a custom CoreXY printer `.glb` at `frontend/public/models/CoreXY_3D_Printer.glb`. On load, `PrinterRig.tsx` logs all discovered mesh/group node names as a `console.table` in DevTools so you can match them in `PRINTER_NODES`. See `frontend/public/models/README.md` for details.

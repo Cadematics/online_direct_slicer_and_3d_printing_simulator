@@ -1,0 +1,13 @@
+Expand slicing strategies, supports, and material profiles in `./iga_print_simulator`:
+
+1. Create `backend/materials.py` with filament presets (`PLA`, `PETG`, `ASA`, `PA_CF`) defining default hotend temp, bed temp, fan speed, filament density (`g/cm3`), and slope-compensation flow factor.
+2. Create `backend/supports.py` implementing modular breakaway support generation when `support_type != "none"`:
+   - `"contoured_pillars"`: vertical support pillars trimmed cleanly beneath overhanging non-planar segments.
+   - `"contoured_grid"`: lightweight grid support under regions exceeding `overhang_threshold_deg`.
+   - `"breakaway_interface"`: thin Z-gap interface layer right beneath the curved surface.
+3. Extend `SliceRequest` with:
+   - `mode`: add `"hybrid_planar_iga"` (planar base layers transitioning smoothly into conformal non-planar top layers).
+   - `material`: `"PLA" | "PETG" | "ASA" | "PA_CF"`.
+   - `support_type`: `"none" | "contoured_pillars" | "contoured_grid" | "breakaway_interface"`.
+   - `overhang_threshold_deg`: float (default 45.0).
+4. Expose `material` and `support_type` selectors and `"hybrid_planar_iga"` in `frontend/src/components/SlicerPanel.tsx`, and visually distinguish support segments in `ToolpathRenderer.tsx` (muted amber/gray).

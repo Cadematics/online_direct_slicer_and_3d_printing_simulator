@@ -1,0 +1,5 @@
+Test Phase 1 in `./iga_print_simulator/backend` using `/home/momo/Desktop/simo_S76_25/projects_25/venv_ai`:
+1. Call `GET /api/printers` via FastAPI `TestClient` and verify all 5 presets are returned with valid `nozzle_envelope` fields.
+2. Call `POST /api/slice` with a normal `conformal_bspline` request (`amplitude=4.0`) and confirm valid JSON with `collision_count` and `min_clearance_mm` in `metadata`.
+3. Call `POST /api/slice` with an extreme steep wave (`amplitude=25.0`, `frequency=6.0`) and a tight `shroud_clearance_z_mm=0.5`, verifying that `collision_count > 0` and offending segments have `has_collision=True` and a non-empty `collision_reason`.
+4. Confirm zero Python syntax or Pydantic validation errors.

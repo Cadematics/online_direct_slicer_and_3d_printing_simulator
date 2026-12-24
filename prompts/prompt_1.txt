@@ -1,0 +1,15 @@
+In `./iga_print_simulator/backend`, using `/home/momo/Desktop/simo_S76_25/projects_25/venv_ai`, add printer hardware envelopes and automated collision detection:
+
+1. Create `backend/printers.py` with a registry of printer presets (`corexy_generic`, `bambu_x1c`, `prusa_mk4`, `voron_24`, `ender3_v3`) containing:
+   - `bed_size_xy`, `max_z`, `kinematics` ("corexy" | "cartesian")
+   - Default `nozzle_envelope`: `nozzle_stickout_mm`, `nozzle_cone_angle_deg`, `shroud_radius_mm`, `shroud_clearance_z_mm`.
+2. Create `backend/collision.py` implementing a fast CPU-friendly heightmap collision checker:
+   - Maintain a 2D deposited-height grid across the bed (updated as non-travel segments are processed).
+   - For every non-planar segment and travel move, evaluate whether the nozzle cone or fan-shroud clearance box intersects previously deposited plastic beyond a configurable tolerance.
+   - Return per-segment collision flags (`has_collision: bool`, `collision_reason: str | None`) plus summary stats (`collision_count`, `min_clearance_mm`).
+3. Extend `backend/schemas.py`:
+   - Add optional `printer_preset: str = "corexy_generic"` and `nozzle_envelope` override to `SliceRequest`.
+   - Add `has_collision: bool = False` and `collision_reason: str | None = None` to `Segment`.
+   - Add `collision_count: int = 0` and `min_clearance_mm: float = 0.0` to `SliceResponse.metadata`.
+   - Add `GET /api/printers` in `backend/main.py` returning the preset registry.
+4. Wire `collision.py` into `POST /api/slice`.

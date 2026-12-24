@@ -1,0 +1,4 @@
+Test Phase 6:
+1. Call `POST /api/export/3mf` via `TestClient`, open the returned bytes with Python `zipfile`, and verify `Metadata/plate_1.gcode` and `Metadata/iga_profile.json` exist and are non-empty.
+2. Call `POST /api/export/pdf` via `TestClient` and verify HTTP 200, `%PDF` magic bytes at start of response, and non-zero size.
+3. Run `npm run lint` and `npm run build` in `./iga_print_simulator/frontend` and confirm 0 errors and 0 warnings.

@@ -1,0 +1,9 @@
+Add commercial export packages (`.3mf` and 1-page PDF print-readiness report) in `./iga_print_simulator`:
+
+1. Create `backend/exporter.py`:
+   - `build_3mf_package(slice_req, slice_res) -> bytes`: creates a valid `.3mf` ZIP archive in memory containing the G-code under `Metadata/plate_1.gcode`, a JSON slicing profile (`Metadata/iga_profile.json`), and minimal `[Content_Types].xml` / `_rels/.rels`.
+   - `build_pdf_report(slice_req, slice_res) -> bytes`: uses `reportlab` (install in `venv_ai` or add graceful fallback text) to generate a clean 1-page PDF Print-Readiness Report with part/mode summary, printer & nozzle envelope, collision status, material settings, and Planar vs. IGA comparison table.
+2. Add endpoints in `backend/main.py`:
+   - `POST /api/export/3mf` (returns `application/vnd.ms-package.3dmanufacturing-3dmodel+xml` or `application/zip` attachment)
+   - `POST /api/export/pdf` (returns `application/pdf` attachment)
+3. Add **Download .3mf** and **Export PDF Report** buttons alongside **Download .gcode** in `frontend/src/components/SlicerPanel.tsx`.

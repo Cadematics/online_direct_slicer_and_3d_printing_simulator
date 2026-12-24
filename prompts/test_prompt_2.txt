@@ -1,0 +1,4 @@
+Test Phase 2 in `./iga_print_simulator/frontend`:
+1. Run `npm run lint` (oxlint) and confirm 0 errors and 0 warnings.
+2. Run `npm run build` (`tsc -b && vite build`) and confirm the production bundle builds cleanly.
+3. Verify in code that `ToolpathRenderer.tsx` overrides the instance color to red when `has_collision` is true, and that `HudOverlay.tsx` renders `collision_count` and `min_clearance_mm`.

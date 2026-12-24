@@ -1,0 +1,4 @@
+Test Phase 8 in `./iga_print_simulator`:
+1. Run `docker compose config` (if Docker is installed) to validate YAML syntax and service wiring.
+2. Verify that `.dockerignore`, `backend/Dockerfile`, `frontend/Dockerfile`, `nginx/nginx.conf`, `docker-compose.yml`, and `.env.example` all exist and contain no hardcoded secrets or root-only runtime commands.
+3. If Docker daemon is available, run `docker compose build api frontend` and verify both images build cleanly.

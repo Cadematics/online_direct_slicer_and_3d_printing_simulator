@@ -1,0 +1,11 @@
+Prepare `./iga_print_simulator/backend` for multi-user SaaS operation with an isolated job queue, auth scaffold, and tier gating:
+
+1. Create `backend/config.py` using `pydantic-settings` reading runtime env vars: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ENV` ("dev" | "prod"), `MAX_UPLOAD_MB`, `CORS_ORIGINS`, `ALLOW_ANON_SANDBOX` (default True).
+2. Create `backend/tiers.py` defining plan quotas (`free`, `maker`, `pro`, `lab`):
+   - `free`: max `iga_elements=10`, no STEP upload, no PDF export.
+   - `maker`: max `iga_elements=16`, STL/3MF upload, `.gcode`/`.3mf` export.
+   - `pro` / `lab`: max `iga_elements=24`, STEP/IGES upload, PDF report, API access.
+3. Create `backend/auth.py` with a lightweight JWT verification dependency (allowing anonymous `"free"` tier when `ALLOW_ANON_SANDBOX=true` so the landing demo keeps working without login).
+4. Create `backend/jobs.py` implementing an async job interface (`POST /api/jobs/slice` -> `{ job_id, status: "queued" }`, `GET /api/jobs/{job_id}` -> status/progress/result) backed by Redis/Huey when `REDIS_URL` is configured, with an in-process thread fallback for local dev.
+5. Add `GET /health/live` (process up) and `GET /health/ready` (checks config/queue connectivity without running an IGA solve).
+6. Keep `POST /api/slice` working directly for the interactive sandbox while enforcing server-side tier limits.

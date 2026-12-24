@@ -1,0 +1,14 @@
+Update `./iga_print_simulator/frontend` to display printer presets and collision warnings:
+
+1. Update `src/types/slicer.ts` and `src/store/useSimStore.ts`:
+   - Add `PrinterPreset`, `NozzleEnvelope`, `collision_count`, `min_clearance_mm`, and per-segment `has_collision` / `collision_reason`.
+   - Add `fetchPrinters()` and store the active `printer_preset` and editable `nozzle_envelope` overrides.
+2. In `src/components/SlicerPanel.tsx`:
+   - Add a **Printer Preset** dropdown (populated from `GET /api/printers`).
+   - Add collapsible **Nozzle & Shroud Envelope** inputs (`stickout_mm`, `cone_angle_deg`, `shroud_radius_mm`, `shroud_clearance_z_mm`).
+3. In `src/components/ToolpathRenderer.tsx`:
+   - Color any segment where `has_collision === true` bright red (`#ef4444`) regardless of the Viridis colormap so unsafe Z-dips or travel crashes stand out immediately.
+4. In `src/components/HudOverlay.tsx`:
+   - Add a compact collision status badge (green `Clear` vs. red `X Collisions` with `min_clearance_mm`).
+5. In `src/components/GcodeTerminal.tsx`:
+   - Highlight colliding motion commands with a subtle red left border and tooltip showing `collision_reason`.

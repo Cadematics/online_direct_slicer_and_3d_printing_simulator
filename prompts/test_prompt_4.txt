@@ -1,0 +1,3 @@
+Test Phase 4:
+1. Run a backend `TestClient` check on `POST /api/slice` and confirm `metadata.comparison` includes all 6 numeric fields with no NaNs or division-by-zero errors.
+2. Run `npm run lint` and `npm run build` in `./iga_print_simulator/frontend` and confirm 0 errors and 0 warnings.

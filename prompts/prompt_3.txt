@@ -1,0 +1,11 @@
+In `./iga_print_simulator/backend`, add Bring-Your-Own-Geometry (BYOG) file upload support:
+
+1. Create `backend/geometry_loader.py` supporting `.stl`, `.3mf`, and `.step`/`.iges` (using `trimesh` / `zipfile` for STL/3MF and optional `OCC`/`cadquery`/`gmsh` fallback if installed; return a clear HTTP 422 message if a STEP backend is missing).
+2. Enforce safety checks:
+   - Strict extension allowlist (`.stl`, `.3mf`, `.step`, `.iges`, `.stp`, `.igs`).
+   - Max file size cap (e.g., 25 MB).
+   - UUID-based temp filenames stored in an isolated `/tmp/iga_uploads/<job_id>/` directory so user filenames never touch the filesystem path.
+   - Automatic unit sanity check (warn or scale if bounding box looks like meters instead of mm), bed centering, and resting `min_z = 0`.
+3. Add `POST /api/upload` returning `{ upload_id, filename, format, bbox_mm: [x,y,z], triangle_count, warnings }`.
+4. Extend `backend/schemas.py` (`SliceRequest`) with optional `upload_id: str | None = None` so `iga_engine.py` can sample top-surface height fields from an uploaded mesh when `upload_id` is provided, falling back to the built-in parametric surface otherwise.
+5. Add a cleanup helper to remove uploaded temp files older than a configurable TTL.

@@ -1,0 +1,149 @@
+services:
+  nginx:
+    image: nginx:alpine
+    user: "101:101"
+    ports:
+      - "8088:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health/live || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      network: host
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      network: host
+    environment:
+      ENV: ${ENV:-prod}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://iga@postgres:5432/iga_simulator}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      ALLOW_ANON_SANDBOX: ${ALLOW_ANON_SANDBOX:-true}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      network: host
+    command:
+      - python
+      - -c
+      - |
+        import time
+        from backend.jobs import get_job_manager
+        mgr = get_job_manager()
+        if mgr._huey is not None:
+            from huey.consumer import Consumer
+            Consumer(mgr._huey, workers=2).run()
+        else:
+            while True:
+                time.sleep(60)
+    environment:
+      ENV: ${ENV:-prod}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://iga@postgres:5432/iga_simulator}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      ALLOW_ANON_SANDBOX: ${ALLOW_ANON_SANDBOX:-true}
+    cpus: 2.0
+    mem_limit: 2g
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from backend.jobs import get_job_manager; ok, _ = get_job_manager().check_readiness(); raise SystemExit(0 if ok else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-iga_simulator}
+      POSTGRES_USER: ${POSTGRES_USER:-iga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-iga} -d ${POSTGRES_DB:-iga_simulator}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - iga_net
+    restart: unless-stopped
+
+networks:
+  iga_net:
+    driver: bridge
+
+volumes:
+  redis_data:
+  postgres_data:

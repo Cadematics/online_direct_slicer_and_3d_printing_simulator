@@ -1,0 +1,4 @@
+Test Phase 5:
+1. Via FastAPI `TestClient`, slice once with `mode="hybrid_planar_iga"`, `material="PETG"`, and `support_type="contoured_pillars"`. Confirm HTTP 200, valid G-code containing PETG temps (`M104`/`M140`), and support segments present.
+2. Slice with `support_type="none"` and confirm zero support segments.
+3. Run `npm run lint` and `npm run build` in `./iga_print_simulator/frontend` and confirm 0 errors and 0 warnings.
